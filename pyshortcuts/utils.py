@@ -213,13 +213,14 @@ def pathname(input):
         raise ValueError(f"cannot get Path name from {input}")
     return input.absolute().as_posix()
 
-def read_textfile(filename, size=None):
+def read_textfile(filename, size=None, unix_endings=True):
     """read text from a file as string
 
     Arguments
     ---------
     filename  (str or file): name of file to read or file-like object
-    size  (int or None): maximum number of bytes to read
+    size      (int or None): maximum number of bytes to read [None]
+    unix_endings (bool): f  orce line-endings to unix `\n' [True]
 
     Returns
     -------
@@ -227,13 +228,12 @@ def read_textfile(filename, size=None):
 
     Notes
     ------
-    1. the encoding is detected with charset_normalizer.from_bytes()
+    1. text encoding is detected with charset_normalizer.from_bytes()
        which is then used to decode bytes read from file.
-    2. line endings are normalized to be newlines ('\\\\n'), so that
-       splitting on newline will give a list of lines.
+    2. with `unix_endings`, line endings are normalized to be newlines
+       ('\\n'), so that splitting on newline will give a list of lines.
     """
     text = ''
-
     def decode(bytedata):
         return str(from_bytes(bytedata).best())
 
@@ -244,4 +244,6 @@ def read_textfile(filename, size=None):
     else:
         with open(pathname(filename), 'rb') as fh:
             text = decode(fh.read(size))
-    return text.replace('\r\n', '\n').replace('\r', '\n')
+    if unix_endings:
+        text = text.replace('\r\n', '\n').replace('\r', '\n')
+    return text
