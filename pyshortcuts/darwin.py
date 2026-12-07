@@ -1,16 +1,14 @@
-#!/usr/bin/env python
 """
 Create desktop shortcuts for Darwin / MacOS
 """
 import os
-import sys
 import shutil
 import subprocess
-from pathlib import Path
 from collections import namedtuple
-import platformdirs
+from pathlib import Path
 
-from .utils import  get_pyexe, get_homedir
+from .utils import get_homedir, get_pyexe
+
 
 def get_startmenu(public=False):
     "get start menu location"
@@ -301,7 +299,7 @@ def _build_app_bundle(dest, scut, cmd, executable, terminal):
     # Remove quarantine attributes so macOS will launch the app
     try:
         subprocess.run(['xattr', '-cr', dest], capture_output=True, check=False)
-    except Exception:
+    except OSError:
         pass
 
     # Try to ad-hoc sign to give it a stable code identity for TCC
@@ -309,5 +307,5 @@ def _build_app_bundle(dest, scut, cmd, executable, terminal):
         try:
             subprocess.run(['codesign', '--force', '--deep', '--sign', '-', dest],
                           capture_output=True, check=False)
-        except Exception:
+        except OSError:
             pass

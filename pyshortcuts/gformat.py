@@ -2,6 +2,7 @@
 
 from math import log10
 
+
 def getfloat_attr(obj, attr, length=11):
     """Format an attribute of an object for printing."""
     val = getattr(obj, attr, None)
@@ -42,10 +43,8 @@ def gformat(val, length=11):
     Positive values will have leading blank.
 
     """
-
-
     if val is None or isinstance(val, bool):
-        return f'{repr(val):>{length}s}'
+        return f'{val!r:>{length}s}'
     try:
         expon = int(log10(abs(val)))
     except (OverflowError, ValueError):

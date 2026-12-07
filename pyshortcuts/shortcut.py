@@ -1,11 +1,10 @@
-#!/usr/bin/env python
 """
 shortcut function
 """
-from pathlib import Path
 from collections import namedtuple
+from pathlib import Path
 
-from .utils import get_pyexe, fix_filename, scut_ext, ico_ext
+from .utils import fix_filename, get_pyexe, ico_ext, scut_ext
 
 Shortcut = namedtuple("Shortcut", ('name', 'description', 'icon', 'target',
                       'working_dir', 'script', 'full_script', 'arguments',
@@ -59,8 +58,7 @@ def shortcut(script, userfolders, name=None, description=None,
         name = script
 
     name = fix_filename(Path(name).stem)
-    if name.endswith('.py'):
-        name = name[:-3]
+    name = name.removesuffix('.py')
 
     if description is None:
         description = name

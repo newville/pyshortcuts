@@ -1,17 +1,18 @@
 from pathlib import Path
 from sys import executable as sys_exec
+
 import wx
 
-from .utils import (fix_filename, get_cwd, uname)
+from .utils import fix_filename, get_cwd, uname
 
 make_shortcut =  get_folders = None
 
 if uname.startswith('lin'):
-    from .linux import make_shortcut, get_folders
+    from .linux import get_folders, make_shortcut
 elif uname.startswith('darwin'):
-    from .darwin import make_shortcut, get_folders
+    from .darwin import get_folders, make_shortcut
 elif uname.startswith('win'):
-    from .windows import make_shortcut, get_folders
+    from .windows import get_folders, make_shortcut
 
 USERFOLDERS = get_folders()
 DESKTOP = USERFOLDERS.desktop
@@ -52,7 +53,7 @@ class ShortcutFrame(wx.Frame):
 
         panel = wx.Panel(self)
 
-        opts = dict(size=(225, -1))
+        opts = {'size': (225, -1)}
         lab_exec = wx.StaticText(panel, label=' Executable:', **opts)
         lab_script = wx.StaticText(panel, label=' Python Script:', **opts)
         lab_args  = wx.StaticText(panel, label=' Command-line Arguments:', **opts)
@@ -64,7 +65,7 @@ class ShortcutFrame(wx.Frame):
 
         opts['size'] = (400, -1)
 
-        sopts = dict(size=(400, -1), style=wx.TE_PROCESS_ENTER)
+        sopts = {'size': (400, -1), 'style': wx.TE_PROCESS_ENTER}
 
         self.txt_exec = wx.TextCtrl(panel, value=sys_exec, **sopts)
         self.txt_script = wx.TextCtrl(panel, value='', **sopts)
@@ -166,8 +167,7 @@ class ShortcutFrame(wx.Frame):
         self.Refresh()
 
     def onBrowseScript(self, event=None):
-        wildcards = "%s|%s" % (PY_FILES, ALL_FILES)
-
+        wildcards = f'{PY_FILES}|{ALL_FILES}'
         dlg = wx.FileDialog(self, message='Select Python Script file',
                             wildcard=wildcards,
                             defaultDir=get_cwd(),
@@ -178,8 +178,7 @@ class ShortcutFrame(wx.Frame):
             self.txt_script.SetValue(path.as_posix())
 
             name = fix_filename(path.name)
-            if name.endswith('.py'):
-                name = name[:-3]
+            name = name.removesuffix('.py')
 
             txt_name = self.txt_name.GetValue().strip()
             if len(txt_name) < 1:
@@ -192,10 +191,9 @@ class ShortcutFrame(wx.Frame):
 
 
     def onBrowseIcon(self, event=None):
-
-        wildcards = "%s|%s" % (ICO_FILES, ALL_FILES)
+        wildcards = f'{ICO_FILES}|{ALL_FILES}'
         if uname.startswith('darwin'):
-            wildcards = "%s|%s" % (ICNS_FILES, ALL_FILES)
+            wildcards = f'{ICNS_FILES}|{ALL_FILES}'
 
         dlg = wx.FileDialog(self, message='Select Icon file',
                             wildcard=wildcards,
@@ -222,8 +220,7 @@ class ShortcutFrame(wx.Frame):
             desktop = DESKTOP
             if folder.startswith(desktop):
                 folder.replace(desktop, '')
-                if folder.startswith('/'):
-                    folder = folder[1:]
+                folder = folder.removeprefix('/')
             self.txt_folder.SetValue(folder)
         dlg.Destroy()
 
@@ -231,8 +228,7 @@ class ShortcutFrame(wx.Frame):
     def onScriptEnter(self, event=None):
         path = Path(self.txt_script.GetValue())
         name = fix_filename(path.name)
-        if name.endswith('.py'):
-            name = name[:-3]
+        name = name.removesuffix('.py')
 
         txt_name = self.txt_name.GetValue().strip()
         if len(txt_name) < 1:
@@ -255,7 +251,7 @@ class ShortcutFrame(wx.Frame):
             if len(val) < 1:
                 val = None
             if as_string:
-                val = 'None' if val is None else "'%s'" % val
+                val = 'None' if val is None else f"'{val}'"
             return val
 
         script = str_or_None(self.txt_script, as_string=as_string)
@@ -291,13 +287,13 @@ class ShortcutFrame(wx.Frame):
 
         if args not in (None, 'None'):
             if as_string:
-                script = "'%s %s'" % (script[1:-1], args[1:-1])
+                script = f'{script[1:-1]} {args[1:-1]}'
             else:
-                script = "%s %s" % (script, args)
+                script = f'{script} {args}'
         script = script.strip()
-        return dict(script=script, name=name, description=desc, icon=icon,
-                   folder=folder, terminal=terminal, desktop=desktop,
-                   startmenu=startmenu, executable=executable)
+        return {'script': script, 'name': name, 'description': desc, 'icon': icon,
+                   'folder': folder, 'terminal': terminal, 'desktop': desktop,
+                   'startmenu': startmenu, 'executable': executable}
 
     def onCreate(self, event=None):
         opts = self.read_form()
@@ -307,7 +303,7 @@ class ShortcutFrame(wx.Frame):
         make_shortcut(script, **opts)
 
     def onSavePy(self, event=None):
-        wildcards = "%s|%s" % (PY_FILES, ALL_FILES)
+        wildcards = f'{PY_FILES}|{ALL_FILES}'
         dlg = wx.FileDialog(self,
                             message='Save Python script for creating shortcut',
                             defaultFile='make_shortcut.py',

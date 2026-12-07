@@ -1,13 +1,12 @@
-#!/usr/bin/env python
 """
 Create desktop shortcuts for Linux
 """
 import os
 import sys
-from pathlib import Path
 from collections import namedtuple
+from pathlib import Path
 
-from .utils import  get_pyexe, get_homedir
+from .utils import get_homedir, get_pyexe
 
 DESKTOP_FORM = """[Desktop Entry]
 Name={name:s}

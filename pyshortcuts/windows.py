@@ -1,17 +1,17 @@
-#!/usr/bin/env python
 """
 Create desktop shortcuts for Windows
 """
 import os
 import sys
 import time
-from pathlib import Path
 from collections import namedtuple
-import win32com.client
-from win32com.shell import shell, shellcon
-import platformdirs
+from pathlib import Path
 
-from .utils import get_pyexe, get_homedir
+import platformdirs
+import win32com.client
+
+from .utils import get_homedir, get_pyexe
+
 
 def get_conda_active_env():
     '''Return name of active conda environment or empty string'''
@@ -26,19 +26,19 @@ def get_conda_active_env():
 # batch file to activate the environment
 # for Anaconda Python before running command.
 conda_env = get_conda_active_env()
-ENVRUNNER = r"""
+ENVRUNNER = rf"""
 @ECHO OFF
 if exist "%~dp0..\Scripts\activate.bat" (
-  call "%~dp0..\Scripts\activate.bat" {0}
+  call "%~dp0..\Scripts\activate.bat" {conda_env}
 ) else (
    if exist "%~dp0..\condabin\conda.bat" (
-      call "%~dp0..\condabin\conda.bat" activate {0}
+      call "%~dp0..\condabin\conda.bat" activate {conda_env}
    )
 )
 echo # run in conda environment "%CONDA_DEFAULT_ENV%":
 echo # %*
 %*
-""".format(conda_env)
+"""
 
 
 def get_desktop(public=False):
@@ -133,7 +133,7 @@ def make_shortcut(script, name=None, working_dir=None, description=None, icon=No
     if ext != '.py' and ext in known_exes:
         executable = full_script
         full_script = ''
-    full_script = ' '.join((full_script, scut.arguments))
+    full_script = f'{full_script} {scut.arguments}'
 
     # If we're on Anaconda Python, we need to wrap this
     # script in a batch file that activates an environment

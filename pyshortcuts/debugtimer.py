@@ -1,11 +1,12 @@
-#!/usr/bin/env python
 """
 debug timer: measure run times of code, display results
 """
 import sys
-from time import perf_counter
 from datetime import datetime
+from time import perf_counter
+
 from tabulate import tabulate
+
 
 def isotime(dtime=None, timespec='seconds', sep=' '):
     """
@@ -23,7 +24,7 @@ def sleep(duration):
     while perf_counter() < end:
         pass
 
-class DebugTimer():
+class DebugTimer:
     '''
     Measure run times for lines of code and summarize results
 
@@ -88,7 +89,6 @@ class DebugTimer():
         prec = self.precision
         if precision is not None:
             prec = precision
-        with_nmod= self.with_mod_count
         if with_mod_count is None:
             with_mod_count = self.with_mod_count
         m0, n0, t0 = self.data[0]

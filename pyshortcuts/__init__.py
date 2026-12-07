@@ -1,30 +1,36 @@
-#!/usr/bin/env python
 """
 pyshortcuts
 """
-import os
 import sys
-from pathlib import Path
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
+from pathlib import Path
+
+from .debugtimer import DebugTimer, debugtimer, isotime, sleep
+from .gformat import gformat
+from .passwords import check_password_rules, hash_password, test_password
+
+from .utils import (bytes2str, fix_filename, fix_varname,
+                    get_cwd,  get_homedir, get_pyexe,
+                    ico_ext, mkdir, new_filename, pathname,
+                    read_textfile, scut_ext, str2bytes,
+                    strict_ascii, uname)
 
 from .version import version as __version__
-from .utils import (fix_filename, new_filename, fix_varname,
-                    bytes2str, str2bytes, strict_ascii,
-                    pathname, read_textfile,
-                    get_homedir, get_cwd, mkdir,
-                    uname, scut_ext, ico_ext, get_pyexe)
 
-from .gformat import gformat
-from .debugtimer import debugtimer, DebugTimer, isotime, sleep
-from .passwords import hash_password, test_password, check_password_rules
+__all__ = ['DebugTimer', 'Shortcut', 'bytes2str', 'check_password_rules',
+           'debugtimer', 'fix_filename', 'fix_varname',
+           'get_cwd','get_homedir', 'get_pyexe', 'gformat',
+           'hash_password', 'isotime', 'mkdir', 'new_filename',
+           'pathname', 'read_textfile', 'scut_ext', 'sleep',
+           'str2bytes', 'strict_ascii', 'test_password']
 
 make_shortcut =  get_folders = None
 if uname.startswith('lin'):
-    from .linux import make_shortcut, get_folders
+    from .linux import get_folders, make_shortcut
 elif uname.startswith('darwin'):
-    from .darwin import make_shortcut, get_folders
+    from .darwin import get_folders, make_shortcut
 elif uname.startswith('win'):
-    from .windows import make_shortcut, get_folders
+    from .windows import get_folders, make_shortcut
 
 # back compat
 platform = uname
@@ -145,15 +151,15 @@ def shortcut_cli():
                         if x.exists():
                             icon = x.resolve().as_posix()
 
-            kws = dict(name=args.name,
-                       terminal=args.terminal,
-                       folder=args.folder,
-                       icon=icon,
-                       desktop=args.desktop,
-                       startmenu=args.startmenu,
-                       public=args.public,
-                       executable=args.exe,
-                       noexe=args.noexe)
+            kws = {'name': args.name,
+                       'terminal': args.terminal,
+                       'folder': args.folder,
+                       'icon': icon,
+                       'desktop': args.desktop,
+                       'startmenu': args.startmenu,
+                       'public': args.public,
+                       'executable': args.exe,
+                       'noexe': args.noexe}
 
             if uname.startswith('darwin'):
                 kws['macos_app'] = args.macos_app

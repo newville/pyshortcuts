@@ -1,24 +1,20 @@
-#!/usr/bin/env python
 """
 utilities for pyshortcuts
 """
+import io
 import os
 import sys
-import io
-
 from pathlib import Path
 from string import ascii_letters
-from charset_normalizer import from_bytes
+
 import platformdirs
+from charset_normalizer import from_bytes
 
 try:
     from pwd import getpwnam
 except ImportError:
     getpwnam = None
 
-from .gformat import gformat
-from .debugtimer import debugtimer, DebugTimer, isotime, sleep
-from .passwords import hash_password, test_password, check_password_rules
 
 uname = "unknown"
 scut_ext = "lnk"
@@ -57,7 +53,7 @@ def get_homedir(public=False):
     # For Windows, ask for parent of Roaming 'Application Data' directory
     if homedir is None and os.name == 'nt':
         try:
-            from win32com.shell import shellcon, shell
+            from win32com.shell import shell, shellcon
             homedir = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_APPDATA, 0, 0))
         except ImportError:
             pass
@@ -82,8 +78,8 @@ def get_cwd():
     and readable directory.
     """
     try:
-        return Path('.').resolve().as_posix()
-    except Exception:
+        return Path.cwd().as_posix()
+    except OSError:
         home = get_homedir()
         os.chdir(home)
         return home
@@ -138,8 +134,7 @@ def fix_varname(varname):
         vname = vname.replace(c, '_')
     while '__' in vname:
         vname = vname.replace('__', '_')
-    if vname.endswith('_'):
-        vname = vname[:-1]
+    vname = vname.removesuffix('_')
     return vname
 
 
@@ -151,8 +146,7 @@ def new_filename(filename):
     if fpath.exists():
         fstem = fpath.stem
         fsuffix = fpath.suffix
-        if fsuffix.startswith('.'):
-            fsuffix = fsuffix[1:]
+        fsuffix = fsuffix.removeprefix('.')
         if len(fsuffix) == 0:
             fsuffix = 'txt'
         int_suffix = True
@@ -210,7 +204,7 @@ def pathname(input):
     if isinstance(input, str):
         input = Path(input)
     if not isinstance(input, Path):
-        raise ValueError(f"cannot get Path name from {input}")
+        raise TypeError(f"cannot get Path name from {input}")
     return input.absolute().as_posix()
 
 def read_textfile(filename, size=None, unix_endings=True):
