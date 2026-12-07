@@ -10,6 +10,12 @@ from string import ascii_letters
 import platformdirs
 from charset_normalizer import from_bytes
 
+# NOTE: ruff may suggest removing these, but other codes want these
+#       to be importable as 'from pyshortcuts.utils import ...'
+from .gformat import gformat
+from .debugtimer import debugtimer, DebugTimer, isotime, sleep
+from .passwords import hash_password, test_password, check_password_rules
+
 try:
     from pwd import getpwnam
 except ImportError:
