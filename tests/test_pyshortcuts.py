@@ -5,14 +5,25 @@
    Run and see manual debug print()s:
      python test_pyshortcuts.py
 '''
-import os
-from pathlib import Path
 import time
+from pathlib import Path
 
 import pytest
-from pyshortcuts import (make_shortcut, platform, Shortcut, get_folders,
-                        fix_filename, fix_varname, gformat, isotime,
-                        get_homedir, get_desktop, pathname, read_textfile)
+
+from pyshortcuts import (
+    Shortcut,
+    fix_filename,
+    fix_varname,
+    get_desktop,
+    get_folders,
+    get_homedir,
+    gformat,
+    isotime,
+    make_shortcut,
+    pathname,
+    platform,
+    read_textfile,
+)
 
 folders = get_folders()
 root = Path(__file__).parent.parent.as_posix()
@@ -20,8 +31,7 @@ root = Path(__file__).parent.parent.as_posix()
 def test_shortcut():
     '''Create a shortcut from examples dir'''
     print('---test_shortcut()')
-    print("folders:\n Home: {}\n Desktop: {}\n StartMenu: {}\n".format(
-        folders.home, folders.desktop, folders.startmenu))
+    print(f"folders:\n Home: {folders.home}\n Desktop: {folders.desktop}\n StartMenu: {folders.startmenu}\n")
 
     script = Path(root, 'examples', 'console_scripts', 'timer.py').as_posix() + ' -u 0.25 -t 10'
     icon  = Path(root, 'examples', 'icons', 'stopwatch').as_posix()
@@ -39,7 +49,7 @@ def test_none_script():
     # print('---test_none_script()')
     with pytest.raises(ValueError):
         cmd = None
-        scut = make_shortcut(cmd, name="My Script is None")
+        make_shortcut(cmd, name="My Script is None")
 
 
 def test_empty_string_script():
@@ -47,7 +57,7 @@ def test_empty_string_script():
     print('---test_empty_script()')
     with pytest.raises(ValueError):
         cmd = ""
-        scut = make_shortcut(cmd, name="My Script is empty string")
+        make_shortcut(cmd, name="My Script is empty string")
 
 def test_get_homedir():
     assert len(get_homedir()) > 2
@@ -67,8 +77,7 @@ def test_isotime():
 
 def test_gformat():
     base = 7.54562
-    ntest, nfail = 0, 0
-    xmin, xmax  = 1.e300, -1e300
+    ntest = 0
     EXPON = (1, 2, 3, 4, 5, 6, 7,  8, 9, 10, 11, 12, 13, 17,
              20,25,  30, 35, 40, 45, 50, 55, 60, 65, 70, 75,
              80, 85, 90, 95, 96, 97,98, 99, 100, 101, 102, 103)
@@ -99,8 +108,8 @@ def test_read_textfile():
     assert len(out) > 15
     assert isinstance(out, str)
 
-    fstream = open('textfile.dat', 'r')
-    out = read_textfile(fstream)
+    with open('textfile.dat', 'r') as fstream:
+        out = read_textfile(fstream)
     assert len(out) > 15
     assert isinstance(out, str)
 

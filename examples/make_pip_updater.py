@@ -12,7 +12,8 @@ Note that putting '_' or '{}' as the beginning of the command will tell
 the script to use the current Python executable.
 """
 from pathlib import Path
-from pyshortcuts import make_shortcut, uname, get_cwd
+
+from pyshortcuts import get_cwd, make_shortcut, uname
 
 pycmd = "_ -m pip install --upgrade pyshortcuts"
 

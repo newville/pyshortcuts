@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-from pathlib import Path
 import sys
-from pyshortcuts import make_shortcut, uname, __file__
+from pathlib import Path
+
+from pyshortcuts import __file__, make_shortcut, uname
 
 bindir = 'Scripts' if uname.startswith('win') else 'bin'
 

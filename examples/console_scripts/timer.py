@@ -1,8 +1,7 @@
 import sys
-from time import sleep, time
 from datetime import datetime
-
 from optparse import OptionParser
+from time import sleep, time
 
 usage = "Usage: timer.py [options]"
 
